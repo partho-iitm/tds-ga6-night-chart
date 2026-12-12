@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Revenue (rehearsal)</title></head><body style="font-family:sans-serif">
+<h2>Daily revenue</h2><p>Assignment: <b id="aid">RH-2026-K9X</b> · axis in $ thousands · hover points for exact revenue</p>
+<svg id="c" width="1000" height="420"></svg><div id="tip" style="position:absolute;background:#ffe;border:1px solid #333;padding:3px;display:none"></div>
+<script>(function(){var k=91,d=JSON.parse(atob("WzYzNjI2NjIsMTYxNTMwNiw2MTgxMDkwLDk1Mzk5NzgsMTA0NjY3OTAsODY3MDkzOCw0Njg5MDkwLDMyNjI3OTAsNzY3NjM5MCwxMDIwNjQ3OCwxMDEwMjY2Miw3Mzc3NTIyLDI4NzcwMDYsNTA1NzAwNiw4ODkzODA2LDEwNDk0OTM4LDkzNjUwOTAsNTgzODY5MF0=")).map(function(x){return Math.floor((x^k)/100)});var s=document.getElementById('c'),t=document.getElementById('tip'),ns='http://www.w3.org/2000/svg',pts='';
+d.forEach(function(v,i){var x=40+i*52,y=400-v/110000*380;pts+=x+','+y+' ';var c=document.createElementNS(ns,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',6);c.setAttribute('fill','crimson');
+var code='D'+String(i+1).padStart(2,'0');c.addEventListener('mouseenter',function(e){t.style.display='block';t.style.left=e.pageX+8+'px';t.style.top=e.pageY+8+'px';t.textContent=code+' revenue: $'+v.toLocaleString('en-US')});
+c.addEventListener('mouseleave',function(){t.style.display='none'});s.appendChild(c);var l=document.createElementNS(ns,'text');l.setAttribute('x',x-10);l.setAttribute('y',418);l.setAttribute('font-size','10');l.textContent=code;s.appendChild(l);});
+var p=document.createElementNS(ns,'polyline');p.setAttribute('points',pts);p.setAttribute('fill','none');p.setAttribute('stroke','#888');s.insertBefore(p,s.firstChild);})();</script></body></html>
