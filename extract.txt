@@ -1,38 +1,6 @@
-NOTE (how values were obtained)
-- The page embeds the revenue series as a base64 JSON array inside an inline <script>: JSON.parse(atob("...")).
-- The array is in CENTS. The page itself computes dollars as Math.floor(c/100) for the tooltip and the bar heights.
-  The axis says "$K", which is a decoy: I used whole dollars.
-- I decoded the array and applied floor(c/100) to get D01..D14 (14 date codes, one revenue series).
-- Cross-check: I hovered every SVG bar with Playwright (with tooltip pointer-events off so it does not block the hover)
-  and parsed the tooltip text "Dnn: $x,xxx". All 14 values matched the decoded script values exactly (0 mismatches).
-- The assignment ID comes from the #aid span: NC-TEST-7Q3.
-- The chart URL is read from chart-url.txt and appears below only as <CHART_URL>.
-
---- extract.mjs (run with: node extract.mjs) ---
-import { chromium } from '/Volumes/Partho SSD/Tools in Data Science/practice/ga6/night-chart/node_modules/playwright/index.mjs';
-import fs from 'fs';
-const url = '<CHART_URL>'; // in practice: fs.readFileSync('chart-url.txt', 'utf8').trim()
-const browser = await chromium.launch({ executablePath: '/Users/partho_k/Library/Caches/ms-playwright/chromium-1223/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing', headless: true });
-const page = await browser.newPage({ viewport: { width: 1600, height: 1200 } });
-await page.goto(url, { waitUntil: 'networkidle' });
-const assignment = (await page.textContent('#aid')).trim();
-// Source 1: embedded base64 JSON array (cents) -> Math.floor(c/100) dollars, same as the page does
-const html = await page.content();
-const b64 = html.match(/atob\("([^"]+)"\)/)[1];
-const cents = JSON.parse(Buffer.from(b64, 'base64').toString());
-const fromScript = {};
-cents.forEach((c, i) => { fromScript['D' + String(i + 1).padStart(2, '0')] = Math.floor(c / 100); });
-// Source 2: hover every bar and read the tooltip text (cross-check)
-await page.addStyleTag({ content: '#tip{pointer-events:none}' });
-const fromTip = {};
-const rects = await page.$$('#c rect');
-for (const r of rects) {
-  await r.hover();
-  const t = (await page.textContent('#tip')).trim(); // e.g. "D01: $20,000"
-  const m = t.match(/^(D\d+): \$([\d,]+)$/);
-  fromTip[m[1]] = parseInt(m[2].replace(/,/g, ''), 10);
-}
-await browser.close();
-const mismatch = Object.keys(fromScript).filter(k => fromScript[k] !== fromTip[k]);
-console.log('count', Object.keys(fromScript).length, 'tips', Object.keys(fromTip).length, 'mismatches', mismatch);
-fs.writeFileSync('report.json', JSON.stringify({ assignment, values: fromScript }, null, 2));
+Method: fetched the rehearsal chart page with curl (saved as page.html).
+Values come from the base64 JSON array in the inline script (atob), decoded with
+the page's own formula: floor((x XOR 91) / 100) = whole-dollar revenue, which is the
+same number the hover tooltip shows. Assignment ID read from the #aid element.
+Chart URL: <CHART_URL>
+Script: python3 - : re.search atob string -> base64 decode -> json -> XOR 91 -> //100
