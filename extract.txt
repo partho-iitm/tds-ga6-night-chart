@@ -1,6 +1,1 @@
-Method: fetched the rehearsal chart page with curl (saved as page.html).
-Values come from the base64 JSON array in the inline script (atob), decoded with
-the page's own formula: floor((x XOR 91) / 100) = whole-dollar revenue, which is the
-same number the hover tooltip shows. Assignment ID read from the #aid element.
-Chart URL: <CHART_URL>
-Script: python3 - : re.search atob string -> base64 decode -> json -> XOR 91 -> //100
+curl <CHART_URL> -> page.html; parsed the embedded points JSON; each point has a base64 PNG with the exact digits; decoded the PNGs and read the digits visually (cross-checked against bucket heights, 5k per bucket).
